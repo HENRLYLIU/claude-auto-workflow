@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Virtual Office Workflow</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #666;
+  --color-text-tertiary: #999;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f5;
+  --color-border-secondary: #ccc;
+  --color-border-tertiary: #e5e5e5;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
+@media(prefers-color-scheme:dark){
+:root {
+  --color-text-primary: #e5e5e5;
+  --color-text-secondary: #aaa;
+  --color-text-tertiary: #777;
+  --color-background-primary: #1a1a1a;
+  --color-background-secondary: #252525;
+  --color-border-secondary: #555;
+  --color-border-tertiary: #333;
+}
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);padding:2rem}
+.flow{max-width:660px;margin:0 auto;padding:0.5rem 0}
+.phase{position:relative;margin-bottom:8px}
+.phase-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:0 4px}
+.phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.phase-label{font-size:11px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+.phase-line{flex:1;height:0.5px;opacity:0.3}
+
+.row{display:flex;justify-content:center;gap:12px;margin-bottom:6px;position:relative}
+.node{border-radius:var(--border-radius-md);padding:10px 16px;text-align:center;min-width:140px;max-width:220px;border:0.5px solid;position:relative}
+.node-title{font-size:13px;font-weight:500;line-height:1.3}
+.node-sub{font-size:11px;line-height:1.3;margin-top:2px;opacity:0.75}
+.node-sm{min-width:100px;max-width:170px;padding:8px 12px}
+.node-sm .node-title{font-size:12px}
+
+.decision{border-radius:var(--border-radius-md);padding:8px 18px;text-align:center;font-size:12px;font-weight:500;border:1.5px dashed;position:relative;background:var(--color-background-primary)}
+
+.arrow-down{display:flex;justify-content:center;margin:2px 0}
+.arrow-down svg{display:block}
+
+.n-gray{background:#F1EFE8;border-color:#B4B2A9;color:#2C2C2A}
+.n-teal{background:#E1F5EE;border-color:#5DCAA5;color:#04342C}
+.n-purple{background:#EEEDFE;border-color:#AFA9EC;color:#26215C}
+.n-blue{background:#E6F1FB;border-color:#85B7EB;color:#042C53}
+.n-coral{background:#FAECE7;border-color:#F0997B;color:#4A1B0C}
+.n-green{background:#EAF3DE;border-color:#97C459;color:#173404}
+.n-amber{background:#FAEEDA;border-color:#FAC775;color:#412402}
+
+.d-gray{border-color:#888780;color:#444441}
+.d-teal{border-color:#1D9E75;color:#085041}
+.d-blue{border-color:#378ADD;color:#0C447C}
+.d-amber{border-color:#BA7517;color:#633806}
+
+.branch-container{display:flex;align-items:stretch;gap:0;justify-content:center;position:relative;margin:2px 0}
+.branch-left,.branch-right{flex:0 0 200px;display:flex;flex-direction:column;align-items:center}
+.branch-center{display:flex;align-items:center;justify-content:center;width:40px;flex-shrink:0}
+.branch-or{font-size:11px;color:var(--color-text-tertiary);font-weight:500}
+
+.loop-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:10px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);margin:4px auto;position:relative}
+
+.side-action{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0}
+.side-arrow{font-size:11px;color:var(--color-text-tertiary)}
+.side-node{border-radius:var(--border-radius-md);padding:6px 12px;font-size:11px;font-weight:500;border:0.5px solid}
+
+.output-group{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.output-pill{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:500}
+.o-purple{background:#CECBF6;color:#3C3489}
+.o-green{background:#C0DD97;color:#27500A}
+.o-amber{background:#FAC775;color:#633806}
+
+@media(prefers-color-scheme:dark){
+.n-gray{background:#2C2C2A;border-color:#5F5E5A;color:#D3D1C7}
+.n-teal{background:#04342C;border-color:#0F6E56;color:#9FE1CB}
+.n-purple{background:#26215C;border-color:#534AB7;color:#CECBF6}
+.n-blue{background:#042C53;border-color:#185FA5;color:#B5D4F4}
+.n-coral{background:#4A1B0C;border-color:#993C1D;color:#F5C4B3}
+.n-green{background:#173404;border-color:#3B6D11;color:#C0DD97}
+.n-amber{background:#412402;border-color:#854F0B;color:#FAC775}
+.d-gray{border-color:#B4B2A9;color:#D3D1C7}
+.d-teal{border-color:#5DCAA5;color:#9FE1CB}
+.d-blue{border-color:#85B7EB;color:#B5D4F4}
+.d-amber{border-color:#FAC775;color:#FAC775}
+.o-purple{background:#3C3489;color:#CECBF6}
+.o-green{background:#27500A;color:#C0DD97}
+.o-amber{background:#633806;color:#FAC775}
+}
+</style>
+</head>
+<body>
+<div class="flow">
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#888780"></div>
+<span class="phase-label" style="color:#5F5E5A">Phase 1 · 输入触发</span>
+<div class="phase-line" style="background:#888780"></div>
+</div>
+<div class="row">
+<div class="node n-gray">
+<div class="node-title">Telegram 接收消息</div>
+<div class="node-sub">/start-workflow 触发</div>
+</div>
+</div>
+</div>
+
+<div class="arrow-down"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#1D9E75"></div>
+<span class="phase-label" style="color:#0F6E56">Phase 2 · 需求解析</span>
+<div class="phase-line" style="background:#1D9E75"></div>
+</div>
+<div class="row"><div class="decision d-teal">需求类型？</div></div>
+
+<div class="branch-container">
+<div class="branch-left">
+<div class="arrow-down"><svg width="2" height="16"><line x1="1" y1="0" x2="1" y2="16" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="node node-sm n-teal">
+<div class="node-title">URL / Jira 链接</div>
+<div class="node-sub">chrome-cdp-skill 读取</div>
+</div>
+</div>
+<div class="branch-center"><span class="branch-or">或</span></div>
+<div class="branch-right">
+<div class="arrow-down"><svg width="2" height="16"><line x1="1" y1="0" x2="1" y2="16" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="node node-sm n-teal">
+<div class="node-title">自然语言描述</div>
+<div class="node-sub">直接解析处理</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="arrow-down"><svg width="24" height="22"><path d="M12 0 L12 16 L8 12 M12 16 L16 12" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#7F77DD"></div>
+<span class="phase-label" style="color:#534AB7">Phase 3 · 规范生成 (spec-writer skill)</span>
+<div class="phase-line" style="background:#7F77DD"></div>
+</div>
+<div class="row">
+<div class="node n-purple">
+<div class="node-title">读取 .claude/ 规范文件</div>
+<div class="node-sub">CLAUDE.md · ARCHITECTURE · SECURITY · CODING</div>
+</div>
+</div>
+<div class="arrow-down"><svg width="2" height="16"><line x1="1" y1="0" x2="1" y2="16" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="row">
+<div class="node n-purple" style="max-width:320px">
+<div class="node-title">spec-writer 一次性生成三件套</div>
+<div class="node-sub">读取需求 → 结合规范 → 输出文档</div>
+</div>
+</div>
+<div class="output-group" style="margin-top:6px">
+<span class="output-pill o-purple">requirements.md</span>
+<span class="output-pill o-purple">design.md</span>
+<span class="output-pill o-purple">tasks.md</span>
+</div>
+<div style="text-align:center;margin-top:4px"><span class="loop-badge">存入 specs/{project-date}/</span></div>
+</div>
+
+<div class="arrow-down"><svg width="24" height="22"><path d="M12 0 L12 16 L8 12 M12 16 L16 12" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#378ADD"></div>
+<span class="phase-label" style="color:#185FA5">Phase 4 · 开发迭代</span>
+<div class="phase-line" style="background:#378ADD"></div>
+</div>
+
+<div style="border:1px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:12px 8px;margin:0 20px">
+<div style="text-align:center;margin-bottom:8px"><span class="loop-badge">↻ 按 task 逐步执行 · 最多 2 轮 review</span></div>
+
+<div class="row">
+<div class="node n-blue">
+<div class="node-title">Claude Code (Sonnet) 开发</div>
+<div class="node-sub">执行当前 task → tasks.md 打勾 ✓</div>
+</div>
+</div>
+<div class="arrow-down"><svg width="2" height="14"><line x1="1" y1="0" x2="1" y2="14" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="row">
+<div class="node n-blue">
+<div class="node-title">smux 调度 Codex Review</div>
+<div class="node-sub">代码审查 · 无需 git 操作</div>
+</div>
+</div>
+<div class="arrow-down"><svg width="2" height="14"><line x1="1" y1="0" x2="1" y2="14" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="row"><div class="decision d-blue">发现安全问题？</div></div>
+
+<div class="side-action">
+<span class="side-arrow">── 是 →</span>
+<div class="side-node n-coral">
+<span>TG 通知 · 等待人工审批</span>
+</div>
+<span class="side-arrow">→ 同意后继续 ──</span>
+</div>
+
+<div class="arrow-down"><svg width="2" height="10"><line x1="1" y1="0" x2="1" y2="10" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div style="text-align:center"><span class="loop-badge">否 → 修改后回到开发（≤2轮）</span></div>
+</div>
+</div>
+
+<div class="arrow-down"><svg width="24" height="22"><path d="M12 0 L12 16 L8 12 M12 16 L16 12" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#639922"></div>
+<span class="phase-label" style="color:#3B6D11">Phase 5 · 测试验证</span>
+<div class="phase-line" style="background:#639922"></div>
+</div>
+<div class="row">
+<div class="node n-green" style="max-width:320px">
+<div class="node-title">Codex 执行测试</div>
+<div class="node-sub">spec 测试 + e2e（Playwright / Jest）</div>
+</div>
+</div>
+<div class="arrow-down"><svg width="2" height="12"><line x1="1" y1="0" x2="1" y2="12" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="output-group">
+<span class="output-pill o-green">测试报告</span>
+<span class="output-pill o-green">覆盖率</span>
+</div>
+</div>
+
+<div class="arrow-down"><svg width="24" height="22"><path d="M12 0 L12 16 L8 12 M12 16 L16 12" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<div class="phase">
+<div class="phase-header">
+<div class="phase-dot" style="background:#BA7517"></div>
+<span class="phase-label" style="color:#854F0B">Phase 6 · 归档与规范更新</span>
+<div class="phase-line" style="background:#BA7517"></div>
+</div>
+<div class="row">
+<div class="node n-amber">
+<div class="node-title">归档至 specs/{name-date}/</div>
+<div class="node-sub">三件套 + 中文需求描述</div>
+</div>
+</div>
+<div class="arrow-down"><svg width="2" height="12"><line x1="1" y1="0" x2="1" y2="12" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="row"><div class="decision d-amber">diff 检测：架构变更？</div></div>
+
+<div class="branch-container">
+<div class="branch-left">
+<div class="arrow-down"><svg width="2" height="14"><line x1="1" y1="0" x2="1" y2="14" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="node node-sm n-amber">
+<div class="node-title">是：增量更新</div>
+<div class="node-sub">.claude/ 规范文件</div>
+</div>
+</div>
+<div class="branch-center"><span class="branch-or"></span></div>
+<div class="branch-right">
+<div class="arrow-down"><svg width="2" height="14"><line x1="1" y1="0" x2="1" y2="14" stroke="var(--color-border-secondary)" stroke-width="1"/></svg></div>
+<div class="node node-sm n-gray">
+<div class="node-title">否：跳过</div>
+<div class="node-sub">仅业务逻辑变动</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="arrow-down"><svg width="24" height="22"><path d="M12 0 L12 16 L8 12 M12 16 L16 12" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+
+<div class="row">
+<div class="node n-gray" style="border-width:1.5px">
+<div class="node-title">✅ 需求完成 · 等待下一条 TG 消息</div>
+</div>
+</div>
+</div>
+</body>
+</html>

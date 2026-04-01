@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Directory Structure</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Consolas', monospace;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #666;
+  --color-text-tertiary: #999;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f5;
+  --color-border-tertiary: #e5e5e5;
+}
+@media(prefers-color-scheme:dark){
+:root {
+  --color-text-primary: #e5e5e5;
+  --color-text-secondary: #aaa;
+  --color-text-tertiary: #777;
+  --color-background-primary: #1a1a1a;
+  --color-background-secondary: #252525;
+  --color-border-tertiary: #333;
+}
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);padding:2rem}
+.tree{font-family:var(--font-mono);font-size:13px;line-height:1.8;padding:0.5rem 0;color:var(--color-text-primary);max-width:720px;margin:0 auto}
+.tree-wrap{display:flex;flex-direction:column;gap:0}
+.tl{display:flex;align-items:baseline;gap:0;white-space:nowrap}
+.tp{color:var(--color-text-tertiary);user-select:none;flex-shrink:0;width:var(--indent,0px);display:inline-block;text-align:right}
+.tn{font-weight:500}
+.td{font-family:var(--font-sans);font-size:11px;margin-left:10px;padding:2px 8px;border-radius:10px;font-weight:400;white-space:nowrap;flex-shrink:0}
+
+.c-dir{color:#534AB7}
+.c-file{color:var(--color-text-secondary)}
+.c-key{color:#185FA5}
+
+.bg-purple{background:#EEEDFE;color:#3C3489}
+.bg-teal{background:#E1F5EE;color:#085041}
+.bg-blue{background:#E6F1FB;color:#0C447C}
+.bg-amber{background:#FAEEDA;color:#633806}
+.bg-green{background:#EAF3DE;color:#27500A}
+.bg-gray{background:#F1EFE8;color:#444441}
+.bg-coral{background:#FAECE7;color:#712B13}
+.bg-pink{background:#FBEAF0;color:#72243E}
+
+@media(prefers-color-scheme:dark){
+.c-dir{color:#AFA9EC}
+.c-key{color:#85B7EB}
+.bg-purple{background:#26215C;color:#CECBF6}
+.bg-teal{background:#04342C;color:#9FE1CB}
+.bg-blue{background:#042C53;color:#B5D4F4}
+.bg-amber{background:#412402;color:#FAC775}
+.bg-green{background:#173404;color:#C0DD97}
+.bg-gray{background:#2C2C2A;color:#D3D1C7}
+.bg-coral{background:#4A1B0C;color:#F5C4B3}
+.bg-pink{background:#4B1528;color:#F4C0D1}
+}
+
+.section{margin-top:12px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.section:first-child{margin-top:0;padding-top:0;border-top:none}
+.sec-label{font-family:var(--font-sans);font-size:10px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:4px;padding-left:2px}
+</style>
+</head>
+<body>
+<div class="tree">
+
+<div class="section">
+<div class="sec-label">项目根目录</div>
+<div class="tree-wrap">
+
+<div class="tl"><span class="tp" style="--indent:0px"></span><span class="tn c-dir">project-root/</span><span class="td bg-gray">项目根目录</span></div>
+
+<div class="tl"><span class="tp" style="--indent:18px">├─ </span><span class="tn c-dir">.claude/</span><span class="td bg-purple">Claude Code 核心配置区</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="tn c-key">CLAUDE.md</span><span class="td bg-purple">主入口 · Claude Code 默认读取</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="c-file">ARCHITECTURE.md</span><span class="td bg-purple">架构规范 · @引用加载</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="c-file">SECURITY.md</span><span class="td bg-purple">安全规范 · @引用加载</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="c-file">CODING_GUIDELINES.md</span><span class="td bg-purple">编码规范 · @引用加载</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">│</span></div>
+
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="tn c-dir">skills/</span><span class="td bg-teal">自定义 Skills 集合</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">spec-writer/</span><span class="td bg-teal">合成 Skill · 一次生成三件套</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">chrome-cdp/</span><span class="td bg-teal">URL/Jira 页面读取解析</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">dev-executor/</span><span class="td bg-teal">开发执行 + tasks 状态管理</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">review-orchestrator/</span><span class="td bg-teal">smux + Codex 代码审查调度</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">test-runner/</span><span class="td bg-teal">测试执行 + 报告生成</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="tn c-dir">archiver/</span><span class="td bg-teal">归档 + diff 架构检测</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">└─ </span><span class="tn c-dir" style="opacity:0.6">[company-skills]/</span><span class="td bg-pink">占位 · 公司同事 Skills 仓库</span></div>
+<div class="tl"><span class="tp" style="--indent:72px">└─ </span><span class="c-file" style="opacity:0.6">SKILL.md</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">│</span></div>
+
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="tn c-dir">commands/</span><span class="td bg-blue">Slash Commands 定义</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">└─ </span><span class="tn c-key">start-workflow.md</span><span class="td bg-blue">/start-workflow 主入口命令</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">│</span></div>
+
+<div class="tl"><span class="tp" style="--indent:36px">└─ </span><span class="tn c-dir">settings.json</span><span class="td bg-gray">模型/权限等全局配置</span></div>
+
+</div>
+</div>
+
+<div class="section">
+<div class="sec-label">需求迭代存档区</div>
+<div class="tree-wrap">
+
+<div class="tl"><span class="tp" style="--indent:18px">├─ </span><span class="tn c-dir">specs/</span><span class="td bg-amber">按项目+日期迭代存放</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="tn c-dir">user-auth-20260401/</span><span class="td bg-amber">示例：用户认证需求</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="c-file">requirements.md</span><span class="td bg-amber">需求文档（中文）</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">├─ </span><span class="c-file">design.md</span><span class="td bg-amber">设计方案</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">└─ </span><span class="c-file">tasks.md</span><span class="td bg-amber">任务清单（含 ✓ 状态）</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">└─ </span><span class="tn c-dir" style="opacity:0.6">payment-flow-20260315/</span><span class="td bg-amber">更多迭代…</span></div>
+<div class="tl"><span class="tp" style="--indent:54px">└─ </span><span class="c-file" style="opacity:0.6">...</span></div>
+
+</div>
+</div>
+
+<div class="section">
+<div class="sec-label">测试与源码</div>
+<div class="tree-wrap">
+
+<div class="tl"><span class="tp" style="--indent:18px">├─ </span><span class="tn c-dir">tests/</span><span class="td bg-green">测试文件区</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">├─ </span><span class="c-dir">spec/</span><span class="td bg-green">单元 / 集成测试</span></div>
+<div class="tl"><span class="tp" style="--indent:36px">└─ </span><span class="c-dir">e2e/</span><span class="td bg-green">Playwright / Jest 端到端</span></div>
+<div class="tl"><span class="tp" style="--indent:18px">├─ </span><span class="tn c-dir">src/</span><span class="td bg-gray">项目业务源代码</span></div>
+<div class="tl"><span class="tp" style="--indent:18px">└─ </span><span class="c-file">README.md</span><span class="td bg-coral">项目说明 · 归档时同步更新</span></div>
+
+</div>
+</div>
+
+</div>
+</body>
+</html>
